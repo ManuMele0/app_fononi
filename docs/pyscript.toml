@@ -1,0 +1,20 @@
+name = "Fononi"
+packages = ["numpy"]
+
+[files]
+"./physics/selfcheck.py?v=acb098ae48" = "physics/selfcheck.py"
+"./physics/chain1d.py?v=acb098ae48" = "physics/chain1d.py"
+"./physics/dynamics.py?v=acb098ae48" = "physics/dynamics.py"
+"./physics/branches.py?v=acb098ae48" = "physics/branches.py"
+"./physics/paths.py?v=acb098ae48" = "physics/paths.py"
+"./app/dispersion_view.py?v=acb098ae48" = "app/dispersion_view.py"
+"./app/bz_view.py?v=acb098ae48" = "app/bz_view.py"
+"./app/real_view.py?v=acb098ae48" = "app/real_view.py"
+"./app/urlstate.py?v=acb098ae48" = "app/urlstate.py"
+"./physics/motion.py?v=acb098ae48" = "physics/motion.py"
+"./physics/bravais.py?v=acb098ae48" = "physics/bravais.py"
+"./physics/bz.py?v=acb098ae48" = "physics/bz.py"
+"./data/Si.json?v=acb098ae48" = "data/Si.json"
+"./data/Ar.json?v=acb098ae48" = "data/Ar.json"
+"./data/Cr.json?v=acb098ae48" = "data/Cr.json"
+"./data/Ti.json?v=acb098ae48" = "data/Ti.json"

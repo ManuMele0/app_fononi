@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fononi: spazio reale e reciproco</title>
+  <meta name="description" content="Vibrazioni dei cristalli (fononi): atomi in movimento, dispersione e zona di Brillouin.">
+  <meta name="app-version" content="acb098ae48">
+  <meta name="theme-color" content="#191919">
+  <link rel="manifest" href="./manifest.webmanifest?v=acb098ae48">
+  <link rel="icon" type="image/png" href="./icons/favicon-32.png?v=acb098ae48">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=acb098ae48">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fononi">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="./style.css?v=acb098ae48">
+  <link rel="stylesheet" href="https://pyscript.net/releases/2024.9.2/core.css">
+  <script type="module" src="https://pyscript.net/releases/2024.9.2/core.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Fononi</h1>
+    <label class="field">
+      <span>Materiale</span>
+      <select id="material">
+        <optgroup label="Materiali reali (phonopy)">
+          <option value="Si" selected>Silicio (Si), diamante</option>
+          <option value="Ar">Argon (Ar), fcc</option>
+          <option value="Cr">Cromo (Cr), bcc</option>
+          <option value="Ti">Titanio (Ti), hcp</option>
+        </optgroup>
+        <optgroup label="Catene 1D (didattiche)">
+          <option value="mono">Catena monoatomica</option>
+          <option value="di">Catena biatomica</option>
+        </optgroup>
+        <optgroup label="Modelli a molle 2D (didattici)">
+          <option value="square">Quadrato, 1 atomo</option>
+          <option value="rect">Rettangolare, 1 atomo (anisotropo)</option>
+          <option value="tri">Triangolare, 1 atomo</option>
+          <option value="checker">Quadrato centrato, 2 atomi (M/m)</option>
+          <option value="honey">Nido d'ape, 2 atomi (M/m)</option>
+          <option value="kagome">Kagome, 3 atomi</option>
+        </optgroup>
+        <optgroup label="Modelli a molle 3D (didattici)">
+          <option value="sc">Cubico semplice, 1 atomo</option>
+          <option value="bcc">bcc, 1 atomo</option>
+          <option value="fcc">fcc, 1 atomo</option>
+          <option value="hcp">hcp, 2 atomi</option>
+          <option value="cscl">CsCl, 2 atomi (M/m)</option>
+          <option value="diam">Diamante / zincoblenda, 2 atomi (M/m)</option>
+        </optgroup>
+        <optgroup label="Altri reticoli di Bravais 3D (didattici)">
+          <option value="tet">Tetragonale P, 1 atomo</option>
+          <option value="bct">Tetragonale I (corpo centrato), 1 atomo</option>
+          <option value="orc">Ortorombico P, 1 atomo</option>
+          <option value="orcc">Ortorombico C (basi centrate), 1 atomo</option>
+          <option value="orci">Ortorombico I (corpo centrato), 1 atomo</option>
+          <option value="orcf">Ortorombico F (facce centrate), 1 atomo</option>
+          <option value="hexp">Esagonale P, 1 atomo</option>
+          <option value="rhl">Romboedrico R, 1 atomo</option>
+          <option value="mcl">Monoclino P, 1 atomo</option>
+          <option value="tric">Triclino P, 1 atomo</option>
+        </optgroup>
+      </select>
+    </label>
+    <label class="field" id="field-mode" hidden>
+      <span>Rami</span>
+      <select id="branch-mode">
+        <option value="connected" selected>collegati per autovettore</option>
+        <option value="sorted">ordinati per frequenza</option>
+      </select>
+    </label>
+    <label class="field" id="field-ratio">
+      <span>M / m</span>
+      <input type="range" id="ratio" min="1" max="5" step="0.1" value="2">
+      <output id="ratio-out">2.0</output>
+    </label>
+    <label class="field check" id="field-extended" hidden>
+      <input type="checkbox" id="extended">
+      <span>Zona estesa</span>
+    </label>
+    <label class="field check" id="field-numeric">
+      <input type="checkbox" id="numeric" checked>
+      <span>Punti numerici det(D − ω²I) = 0</span>
+    </label>
+  </header>
+
+  <main id="layout" data-tab="disp">
+    <section class="panel panel-main" id="panel-real" aria-labelledby="h-real">
+      <div class="panel-head">
+        <h2 id="h-real">Spazio reale</h2>
+        <span class="mode-label" id="mode-label"></span>
+        <button type="button" class="fs-btn" data-panel="panel-real" aria-pressed="false" aria-label="Schermo intero" title="Schermo intero (Esc per uscire)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-open" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i-close" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+      </div>
+      <div class="chart" id="real-view"></div>
+      <div class="controls">
+        <label class="field"><span>Ampiezza</span>
+          <input type="range" id="amp" min="0.05" max="0.4" step="0.01" value="0.18"></label>
+        <label class="field"><span>Velocità</span>
+          <input type="range" id="speed" min="0.1" max="2" step="0.1" value="1"></label>
+        <button type="button" id="pause" class="btn" aria-pressed="false">Pausa</button>
+        <span class="btn-group" role="group" aria-label="Cambia ramo allo stesso q">
+          <button type="button" id="br-down" class="btn" title="Ramo più basso (freccia giù)">▼ ramo</button>
+          <button type="button" id="br-up" class="btn" title="Ramo più alto (freccia su)">▲ ramo</button>
+        </span>
+      </div>
+      <p class="caption" id="real-caption"></p>
+    </section>
+    <div class="tabs" role="tablist" aria-label="Vista secondaria">
+      <button role="tab" id="tab-disp" aria-selected="true">Dispersione</button>
+      <button role="tab" id="tab-recip" aria-selected="false">Spazio reciproco</button>
+    </div>
+    <section class="panel" id="panel-dispersion" aria-labelledby="h-disp">
+      <div class="panel-head">
+        <h2 id="h-disp">Dispersione ω(k)</h2>
+        <button type="button" class="fs-btn" data-panel="panel-dispersion" aria-pressed="false" aria-label="Schermo intero" title="Schermo intero (Esc per uscire)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-open" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i-close" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+      </div>
+      <div class="chart" id="chart-dispersion"></div>
+      <p class="caption" id="disp-caption"></p>
+    </section>
+    <section class="panel" id="panel-recip" aria-labelledby="h-recip">
+      <div class="panel-head">
+        <h2 id="h-recip">Spazio reciproco (BZ)</h2>
+        <button type="button" class="fs-btn" data-panel="panel-recip" aria-pressed="false" aria-label="Schermo intero" title="Schermo intero (Esc per uscire)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-open" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i-close" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+      </div>
+      <div class="chart" id="chart-bz"></div>
+      <p class="caption" id="bz-caption"></p>
+    </section>
+  </main>
+
+  <footer class="status" id="status" aria-live="polite">
+    <span id="status-text">Caricamento di Python nel browser…</span>
+    <span id="viewport"></span>
+  </footer>
+
+  <script type="py" src="./app/main.py?v=acb098ae48" config="./pyscript.toml?v=acb098ae48"></script>
+</body>
+</html>

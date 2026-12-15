@@ -1,0 +1,8 @@
+# Solo per sviluppo e test sul proprio computer: il sito pubblicato non installa nulla
+# (Python e numpy arrivano nel browser tramite PyScript/Pyodide).
+numpy>=1.26
+pytest>=8
+# rigenerare i dati dei materiali reali (tools/phonopy_to_json.py)
+phonopy>=2.20
+# rigenerare le icone (tools/make_icons.py)
+pillow>=10
